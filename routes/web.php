@@ -19,6 +19,18 @@ Route::get('/dashboard', function () {
     $activeConn = $user->databaseConnections()->where('is_active', true)->first();
     $tables = [];
     $dbError = null;
+    $dbSize = null;
+    $dbSizeFormatted = null;
+
+    // Função para formatar tamanho
+    $formatBytes = function($bytes, $precision = 2) {
+        $units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+        $bytes = max($bytes, 0);
+        $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
+        $pow = min($pow, count($units) - 1);
+        $bytes /= pow(1024, $pow);
+        return round($bytes, $precision) . ' ' . $units[$pow];
+    };
 
     if ($activeConn) {
         $connectionName = 'dynamic_active';
@@ -36,19 +48,48 @@ Route::get('/dashboard', function () {
 
         try {
             if ($activeConn->driver === 'mysql') {
-                // Configuração específica para MySQL
                 Config::set("database.connections.{$connectionName}.password", $activeConn->password);
                 
-                $tablesRaw = DB::connection($connectionName)->select('SHOW TABLES');
-                $key = "Tables_in_{$activeConn->database}";
+                // Obter tamanho do banco de dados
+                $sizeResult = DB::connection($connectionName)->select("
+                    SELECT 
+                        SUM(data_length + index_length) as total_size,
+                        SUM(data_length) as data_size,
+                        SUM(index_length) as index_size
+                    FROM information_schema.TABLES 
+                    WHERE table_schema = ?
+                ", [$activeConn->database]);
+                
+                if ($sizeResult && $sizeResult[0]->total_size) {
+                    $dbSize = (int) $sizeResult[0]->total_size;
+                    $dbSizeFormatted = $formatBytes($dbSize);
+                } else {
+                    $dbSize = 0;
+                    $dbSizeFormatted = '0 B';
+                }
+
+                // Obter tabelas com tamanho individual
+                $tablesRaw = DB::connection($connectionName)->select("
+                    SELECT 
+                        table_name,
+                        (data_length + index_length) as table_size
+                    FROM information_schema.TABLES 
+                    WHERE table_schema = ?
+                    ORDER BY table_name
+                ", [$activeConn->database]);
+                
                 foreach ($tablesRaw as $table) {
+                    $tableName = $table->table_name ?? $table->TABLE_NAME;
+                    $tableSize = $table->table_size ?? 0;
                     $tables[] = [
-                        'name' => $table->$key,
-                        'count' => DB::connection($connectionName)->table($table->$key)->count()
+                        'name' => $tableName,
+                        'count' => DB::connection($connectionName)->table($tableName)->count(),
+                        'size' => (int) $tableSize,
+                        'sizeFormatted' => $formatBytes($tableSize)
                     ];
                 }
             } else {
-                $tables = [['name' => 'Visualização de tabelas suportada apenas para MySQL no momento.', 'count' => 0]];
+                $tables = [['name' => 'Visualização de tabelas suportada apenas para MySQL no momento.', 'count' => 0, 'size' => 0, 'sizeFormatted' => '0 B']];
             }
         } catch (\Exception $e) {
             $message = $e->getMessage();
@@ -69,6 +110,8 @@ Route::get('/dashboard', function () {
         'connections' => $user->databaseConnections()->latest()->get(),
         'tables' => $tables,
         'dbError' => $dbError,
+        'dbSize' => $dbSize,
+        'dbSizeFormatted' => $dbSizeFormatted,
         'activeConnectionsCount' => $user->databaseConnections()->where('is_active', true)->count(),
         'totalConnectionsCount' => $user->databaseConnections()->count(),
     ]);

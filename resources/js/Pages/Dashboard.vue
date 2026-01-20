@@ -8,6 +8,8 @@ const props = defineProps({
     connections: Array,
     tables: Array,
     dbError: String,
+    dbSize: Number,
+    dbSizeFormatted: String,
     activeConnectionsCount: Number,
     totalConnectionsCount: Number,
 });
@@ -47,6 +49,12 @@ const stats = [
         color: props.activeConnection ? 'text-emerald-500' : 'text-gray-500' 
     },
     { 
+        name: 'Armazenamento', 
+        value: props.dbSizeFormatted || '0 B', 
+        icon: 'storage', 
+        color: 'text-amber-500' 
+    },
+    { 
         name: 'Tabelas Locais', 
         value: props.tables?.length.toString() || '0', 
         icon: 'table', 
@@ -80,7 +88,7 @@ const stats = [
 
         <div class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <!-- Stats Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div v-for="stat in stats" :key="stat.name" class="glass-card p-6 flex items-center justify-between group hover:border-primary-500/30 transition-all duration-500">
                     <div>
                         <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">{{ stat.name }}</p>
@@ -88,6 +96,7 @@ const stats = [
                     </div>
                     <div :class="['p-4 rounded-2xl bg-primary-500/5 group-hover:scale-110 transition-transform duration-500', stat.color]">
                         <svg v-if="stat.icon === 'database'" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 1.1.9 2 2 2h12a2 2 0 002-2V7M4 7c0-1.1.9-2 2-2h12a2 2 0 012 2M4 7l8-4 8 4M4 17l8 4 8-4m-8-10v10" /></svg>
+                        <svg v-if="stat.icon === 'storage'" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" /></svg>
                         <svg v-if="stat.icon === 'table'" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
                         <svg v-if="stat.icon === 'lightning'" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                     </div>
@@ -179,7 +188,10 @@ const stats = [
                                         <div class="p-2 bg-primary-500/10 rounded-lg group-hover:bg-primary-500/20 transition-colors">
                                             <svg class="w-4 h-4 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" /></svg>
                                         </div>
-                                        <span class="text-[10px] text-gray-500 font-black uppercase tracking-tighter">{{ table.count }} Rows</span>
+                                        <div class="flex items-center space-x-2">
+                                            <span class="text-[10px] text-amber-500 font-black uppercase tracking-tighter">{{ table.sizeFormatted }}</span>
+                                            <span class="text-[10px] text-gray-500 font-black uppercase tracking-tighter">{{ table.count }} Rows</span>
+                                        </div>
                                     </div>
                                     <h4 class="font-bold dark:text-white text-gray-900 group-hover:text-primary-500 transition-colors truncate text-sm uppercase">{{ table.name }}</h4>
                                 </div>
