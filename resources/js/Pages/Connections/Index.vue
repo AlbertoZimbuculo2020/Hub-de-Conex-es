@@ -85,7 +85,7 @@ const testConnection = async () => {
     } catch (error) {
         testMessage.value = { 
             type: 'error', 
-            text: 'Erro ao conectar no banco local. Verifique os dados.' 
+            text: 'Erro ao conectar no banco local. Verifique os dados ou contacte a empresa para fornecer as credenciais do banco de dados .' 
         };
     } finally {
         testingConnection.value = false;
