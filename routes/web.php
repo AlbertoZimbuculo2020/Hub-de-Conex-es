@@ -132,6 +132,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/connections/{databaseConnection}/activate', [App\Http\Controllers\DatabaseConnectionController::class, 'setActive'])->name('connections.activate');
     Route::post('/connections/test', [App\Http\Controllers\DatabaseConnectionController::class, 'testConnection'])->name('connections.test');
     Route::delete('/connections/{databaseConnection}', [App\Http\Controllers\DatabaseConnectionController::class, 'destroy'])->name('connections.destroy');
+    Route::get('/tables/{table}', [App\Http\Controllers\TableDataController::class, 'show'])->name('tables.show');
 });
 
 require __DIR__.'/auth.php';

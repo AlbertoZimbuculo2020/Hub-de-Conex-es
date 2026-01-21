@@ -41,6 +41,10 @@ const activateConnection = (id) => {
     });
 };
 
+const viewTable = (tableName) => {
+    router.get(route('tables.show', tableName));
+};
+
 const stats = [
     { 
         name: 'Conexão Atual', 
@@ -183,7 +187,7 @@ const stats = [
                             </div>
 
                             <div v-if="filteredTables.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                                <div v-for="table in filteredTables" :key="table.name" class="p-5 bg-gray-500/5 border border-gray-500/10 rounded-2xl hover:border-primary-500/30 transition-all group cursor-pointer shadow-sm hover:shadow-primary-500/5">
+                                <div @click="viewTable(table.name)" v-for="table in filteredTables" :key="table.name" class="p-5 bg-gray-500/5 border border-gray-500/10 rounded-2xl hover:border-primary-500/30 transition-all group cursor-pointer shadow-sm hover:shadow-primary-500/5">
                                     <div class="flex items-center justify-between mb-3">
                                         <div class="p-2 bg-primary-500/10 rounded-lg group-hover:bg-primary-500/20 transition-colors">
                                             <svg class="w-4 h-4 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" /></svg>
