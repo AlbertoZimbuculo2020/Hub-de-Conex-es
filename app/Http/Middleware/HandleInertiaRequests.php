@@ -34,6 +34,11 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'flash' => [
+                'token_generated' => $request->session()->get('token_generated'),
+                'generated_token' => $request->session()->get('generated_token'),
+                'success_message' => $request->session()->get('success_message'),
+            ],
         ];
     }
 }

@@ -84,6 +84,10 @@ const stats = [
                     <p class="text-gray-500 font-medium mt-1">Gerencie e explore suas pontes de dados em um só lugar.</p>
                 </div>
                 <div class="flex items-center space-x-3">
+                    <Link :href="route('api-integration.index')" class="btn-secondary text-sm px-5 py-2.5 flex items-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                        <span>Integração API</span>
+                    </Link>
                     <Link :href="route('logs.index')" class="btn-secondary text-sm px-5 py-2.5">Sistema de Logs</Link>
                     <Link :href="route('connections.index')" class="btn-primary text-sm px-5 py-2.5">Configurar Pontes</Link>
                 </div>

@@ -133,6 +133,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/connections/test', [App\Http\Controllers\DatabaseConnectionController::class, 'testConnection'])->name('connections.test');
     Route::delete('/connections/{databaseConnection}', [App\Http\Controllers\DatabaseConnectionController::class, 'destroy'])->name('connections.destroy');
     Route::get('/tables/{table}', [App\Http\Controllers\TableDataController::class, 'show'])->name('tables.show');
+    
+    // Hub API - Para integração com sistemas externos
+    Route::get('/api-integration', [App\Http\Controllers\HubApiController::class, 'index'])->name('api-integration.index');
+    Route::post('/api/generate-token', [App\Http\Controllers\HubApiController::class, 'generateApiToken'])->name('api.generate-token');
 });
 
 require __DIR__.'/auth.php';
